@@ -119,3 +119,5 @@ Linux CI에서는 브라우저 설치 명령에 `--with-deps`를 추가합니다
 ## 소비 앱의 CSS 점검
 
 패키지 빌드 후 소비 앱 루트에서 `hds-audit <consumer-root> [config-relative-path]`를 실행할 수 있습니다. 기본 설정 파일은 소비 앱 루트의 `design-system.audit.json`입니다. [설정 형식과 한계](docs/audit.md)를 확인하세요. 이 검사는 CSS의 원시 색상 사용과 공유 토큰 재정의를 점검하며, TypeScript·JavaScript·3D 머티리얼까지 검사했다는 뜻은 아닙니다.
+
+`v0.5.0`의 역할 토큰, `PreferencesPanel`, `DataTable`과 `hds-audit` 검사는 [@ihyeon QA Suite](https://qa.hyeonse.dev/)([저장소](https://github.com/hyeonse-swing/ihyeon-qa-hub))에서도 함께 사용합니다.
