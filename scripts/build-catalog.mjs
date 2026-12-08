@@ -141,7 +141,7 @@ export function parseTokenCss(css) {
   const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
   if (withoutComments.includes('/*') || withoutComments.includes('*/')) fail('unclosed CSS comment');
   const tokens = new Map();
-  const selectorPattern = /^:root(?:\[data-(?:theme|accent|density|corners)='[a-z]+'\]|:not\(\[data-theme\]\))*$/;
+  const selectorPattern = /^:root(?:\[data-(?:theme|accent|density|corners|motion)='[a-z]+'\]|:not\(\[data-(?:theme|motion)\]\))*$/;
 
   function parseRules(input, media = null) {
     let position = 0;

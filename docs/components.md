@@ -4,7 +4,7 @@
 
 | 컴포넌트 | 요소와 직접 선언한 props | 사용 |
 | --- | --- | --- |
-| `Button` | `button`; `variant?: 'primary' \| 'secondary' \| 'ghost'`, `size?: 'sm' \| 'md'`, `loading?`, `loadingLabel?` | 작업을 실행할 때. 기본 `type="button"`이므로 폼 제출에는 `type="submit"`을 명시 |
+| `Button` | `button`; `variant?: 'primary' \| 'secondary' \| 'ghost'`, `size?: 'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`, `loading?`, `loadingLabel?` | 작업을 실행할 때. 기본 `type="button"`이므로 폼 제출에는 `type="submit"`을 명시 |
 | `TextField` | `input`; 필수 `label`, `type?: 'text' \| 'email' \| 'password' \| 'search' \| 'tel' \| 'url'`, `hint?`, `error?` | 한 줄 텍스트 입력. 기본 `type="text"` |
 | `Checkbox` | `input type="checkbox"`; 필수 `label`, `hint?`, `error?` | 독립적인 참/거짓 선택 |
 | `Badge` | `span`; `tone?: 'neutral' \| 'accent' \| 'success' \| 'warning' \| 'danger'` | 짧은 상태나 분류를 텍스트와 함께 표시 |

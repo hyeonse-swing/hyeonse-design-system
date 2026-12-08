@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 
 const gh = promisify(execFile);
 const owner = 'hyeonse-swing';
-const consumers = ['hyeonse-portfolio', 'return-review-console', 'flow-qa', 'harukotoba'];
+const consumers = ['hyeonse-portfolio', 'return-review-console', 'flow-qa'];
 const packageName = '@hyeonse/design-system';
 const base = 'https://design-system.hyeonse.dev/releases/';
 const local = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
