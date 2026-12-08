@@ -7,6 +7,7 @@ import type { MenuEntry } from '../dist/overlays.js';
 function DemoControls() {
   const [checked, setChecked] = useState(false);
   const [message, setMessage] = useState('메뉴와 대화상자를 직접 열어 보세요.');
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [visibility, setVisibility] = useState<string | null>('team');
   const [owner, setOwner] = useState<string | null>(null);
   const toast = useToast();
@@ -24,7 +25,7 @@ function DemoControls() {
     <div className="hds-demoOverlays__controls">
       <DropdownMenu trigger={<Button type="button" variant="secondary">드롭다운 메뉴</Button>} items={items} />
       <ContextMenu trigger={<Button type="button" variant="secondary">우클릭 메뉴</Button>} items={items} />
-      <NativeDialog trigger={<Button type="button" variant="secondary">대화상자</Button>} title="프로젝트 설정" description="기본 설정을 확인하세요." footer={<Button type="button" onClick={() => setMessage('설정을 저장했어요.')}>저장</Button>}>
+      <NativeDialog open={dialogOpen} onOpenChange={setDialogOpen} trigger={<Button type="button" variant="secondary">대화상자</Button>} title="프로젝트 설정" description="기본 설정을 확인하세요." footer={<Button type="button" onClick={() => { setMessage('설정을 저장했어요.'); setDialogOpen(false); }}>저장</Button>}>
         <div className="hds-demoOverlays__form">
           <NativeSelect label="프로젝트 공개 범위" options={[{ value: 'team', label: '팀 공개' }, { value: 'private', label: '비공개' }]} value={visibility} onValueChange={setVisibility} />
         </div>

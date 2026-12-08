@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "package": {
     "name": "@hyeonse/design-system",
-    "version": "0.5.0"
+    "version": "0.5.1"
   },
   "boundaries": {
     "provided": [
@@ -6148,7 +6148,18 @@
       "name": "--duration-fast",
       "role": "Fast interaction transition duration",
       "value": "140ms",
-      "overrides": []
+      "overrides": [
+        {
+          "selector": ":root[data-motion='reduced']",
+          "media": null,
+          "value": "0ms"
+        },
+        {
+          "selector": ":root:not([data-motion])",
+          "media": "(prefers-reduced-motion: reduce)",
+          "value": "0ms"
+        }
+      ]
     },
     {
       "name": "--overlay-scrim",

@@ -65,6 +65,7 @@
 :root[data-accent='coral'] { --accent-solid: #b93d20; --accent-text: #b93d20; --about-muted: #ffe1d9; }
 :root[data-density='compact'] { --space-factor: .8; }
 :root[data-corners='soft'] { --radius-card: 20px; --radius-control: 12px; }
+:root[data-motion='reduced'] { --duration-fast: 0ms; }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -128,4 +129,10 @@
   }
   :root:not([data-theme])[data-accent='forest'] { --accent-text: #68dfb1; --about-surface: #173029; --about-muted: #b7e1d1; }
   :root:not([data-theme])[data-accent='coral'] { --accent-text: #ffa58e; --about-surface: #35231f; --about-muted: #e7c1b8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion]) {
+    --duration-fast: 0ms;
+  }
 }

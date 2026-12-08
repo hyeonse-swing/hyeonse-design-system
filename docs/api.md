@@ -1,11 +1,11 @@
 # 공개 API와 통합
 
-패키지 이름은 `@hyeonse/design-system`입니다. 공개 안정 태그 `v0.3.0`은 `./tokens.css`, `./components.css`, `./preferences`, `./react`, `./primitives`, `./catalog.json`, `./catalog.schema.json`을 제공합니다. `v0.4.0` [버전 고정 아카이브](https://design-system.hyeonse.dev/releases/hyeonse-design-system-0.4.0.tgz)에서 `./layout`, `./fields`, `./overlays`, `./display`를 추가했습니다. `v0.4.1`은 필드와 스타일을, `v0.4.2`는 설치 안내를 보완했습니다. [`v0.4.3` 설치 아카이브](https://design-system.hyeonse.dev/releases/hyeonse-design-system-0.4.3.tgz)는 `./fields`에 `NativeSelect`, `./overlays`에 `NativeDialog`를 추가했습니다. [`v0.4.4` 설치 아카이브](https://design-system.hyeonse.dev/releases/hyeonse-design-system-0.4.4.tgz)는 두 컴포넌트의 폼 초기화와 키보드 초점 이동을 보완합니다. `v0.4.5`는 제어형 `Switch`·`RadioGroup`의 폼 초기화와 `NativeDialog` 내 폼 제출 동작을 보완했습니다. GitHub `v0.4.x` 태그나 npm 레지스트리 릴리스는 아닙니다. `./primitives`는 `v0.3.0`에서 추가되었으며 `v0.2.0`에는 없습니다. 사용 중인 패키지의 `package.json`과 타입 선언을 기준으로 확인하세요. 내부 `src/`나 `dist/` 경로를 직접 가져오지 않습니다.
+패키지 이름은 `@hyeonse/design-system`입니다. 공개 안정 태그 `v0.3.0`은 `./tokens.css`, `./components.css`, `./preferences`, `./react`, `./primitives`, `./catalog.json`, `./catalog.schema.json`을 제공합니다. `v0.4.0` [버전 고정 아카이브](https://design-system.hyeonse.dev/releases/hyeonse-design-system-0.4.0.tgz)에서 `./layout`, `./fields`, `./overlays`, `./display`를 추가했습니다. `v0.4.1`은 필드와 스타일을, `v0.4.2`는 설치 안내를 보완했습니다. [`v0.4.3` 설치 아카이브](https://design-system.hyeonse.dev/releases/hyeonse-design-system-0.4.3.tgz)는 `./fields`에 `NativeSelect`, `./overlays`에 `NativeDialog`를 추가했습니다. [`v0.4.4` 설치 아카이브](https://design-system.hyeonse.dev/releases/hyeonse-design-system-0.4.4.tgz)는 두 컴포넌트의 폼 초기화와 키보드 초점 이동을 보완합니다. `v0.4.5`는 제어형 `Switch`·`RadioGroup`의 폼 초기화와 `NativeDialog` 내 폼 제출 동작을 보완했습니다. `v0.5.0`은 정렬·선택·페이지 이동을 포함한 `DataTable`을 추가했고, `v0.5.1`은 움직임 감소 설정(`data-motion="reduced"` / `prefers-reduced-motion`)에서 `--duration-fast`를 `0ms`로 적용합니다. GitHub `v0.4.x` 태그나 npm 레지스트리 릴리스는 아닙니다. `./primitives`는 `v0.3.0`에서 추가되었으며 `v0.2.0`에는 없습니다. 사용 중인 패키지의 `package.json`과 타입 선언을 기준으로 확인하세요. 내부 `src/`나 `dist/` 경로를 직접 가져오지 않습니다.
 
 ## 설치
 
 ```sh
-npm install https://design-system.hyeonse.dev/releases/hyeonse-design-system-0.4.9.tgz
+npm install https://design-system.hyeonse.dev/releases/hyeonse-design-system-0.5.1.tgz
 ```
 
 [릴리스 매니페스트](https://design-system.hyeonse.dev/releases/manifest.json)의 `version`, `url`, `sha256`, `integrity`로 버전과 파일 무결성을 확인하세요. 기존 GitHub `v0.3.0` 태그에는 기본 컴포넌트 네 개가 있고 새 `layout`·`fields`·`overlays`·`display` 진입점은 없습니다. Base UI 1.9.0의 WebKit VoiceOver 초점 가드는 [상위 이슈 #5237](https://github.com/mui/base-ui/issues/5237)의 동작대로 버튼 역할을 유지합니다. HDS가 만든 가드에만 접근 가능한 이름을 붙이며 다른 Base UI 컴포넌트에는 적용하지 않습니다. 고정 선택과 일반 모달에는 `NativeSelect`, `NativeDialog`를 우선 사용하세요. Base UI 팝업을 `NativeDialog` 안에 중첩하면 기본 포털이 모달 밖에 열려 조작할 수 없으므로 복합 팝업에는 `Dialog`를 유지해야 합니다. [브라우저 검증 범위](code-freeze.md#브라우저-검사-범위)를 확인하세요.
@@ -15,7 +15,7 @@ npm install https://design-system.hyeonse.dev/releases/hyeonse-design-system-0.4
 React가 없는 별도 프로젝트에서 스타일만 사용한다면 npm의 피어 의존성 설치를 생략하세요.
 
 ```sh
-npm install --omit=peer https://design-system.hyeonse.dev/releases/hyeonse-design-system-0.4.9.tgz
+npm install --omit=peer https://design-system.hyeonse.dev/releases/hyeonse-design-system-0.5.1.tgz
 ```
 
 일반 npm 설치에는 Base UI의 피어 의존성인 React와 React DOM이 포함될 수 있습니다. React 컴포넌트를 사용하는 프로젝트에는 React와 React DOM 19.x를 설치하세요.

@@ -252,7 +252,7 @@ function Catalog() {
   const [specimenChecked, setSpecimenChecked] = useState(false);
   return <>
     <a className="skip-link" href="#main">본문으로 건너뛰기</a>
-    <header className="masthead"><a className="brand" href="#overview"><span className="brand-mark" aria-hidden="true">H<span>·</span></span><span>HYEONSE <br />DESIGN SYSTEM</span></a><div className="masthead-actions"><span className="build-version">v{version}</span><ThemeToggle /><a className="source-link" href="https://github.com/hyeonse-swing/hyeonse-design-system" target="_blank" rel="noreferrer">GitHub <Arrow /></a></div></header>
+    <header className="masthead"><a className="brand" href="#overview"><span className="brand-mark" aria-hidden="true">H<span>·</span></span><span>HYEONSE <br />DESIGN SYSTEM</span></a><div className="masthead-actions"><span className="build-version">v{version}</span><ThemeToggle /><a className="source-link" href="https://github.com/hyeonse-swing/hyeonse-design-system" target="_blank" rel="noreferrer">GitHub <Arrow /><span className="hds-visuallyHidden"> (새 창)</span></a></div></header>
     <div className="catalog-shell"><aside className="catalog-sidebar"><div className="sidebar-intro"><span className="eyebrow">THE WORKING REFERENCE</span><p>만드는 화면이 달라도,<br />같은 기준으로.</p></div><SectionNavigation sections={sections} /><div className="sidebar-bottom"><span className="system-status"><i aria-hidden="true" /> VERSION {version}</span><p>명확한 형태.<br />유연한 화면.</p><a href="./docs/verification.md">이전 통합 검증 기록 <Arrow /></a></div></aside>
     <main id="main">
       <section className="hero" id="overview" aria-labelledby="hero-title"><div className="hero-top"><p className="eyebrow">Hyeonse Design System</p><span className="hero-edition">v{version} · 사용 안내</span></div><h1 id="hero-title">명확한 기준.<br /><em>일관된 인터페이스.</em></h1><p className="hero-description">색과 간격부터 입력과 피드백까지.<br />직접 사용하고 검증할 수 있는 작은 디자인 시스템입니다.</p><div className="hero-actions"><a className="primary-link" href="#components">컴포넌트 사용해 보기 <Arrow /></a><a className="text-link" href="#start">프로젝트에 연결하기 <Arrow /></a></div>
@@ -266,7 +266,7 @@ function Catalog() {
       </div>
       <nav className="hero-index" aria-label="디자인 시스템 둘러보기"><a href="#tokens"><span>역할 토큰</span><strong>{catalog.tokens.length}개</strong><Arrow /></a><a href="#components"><span>컴포넌트 API</span><strong>{componentCount}개</strong><Arrow /></a><a href="#preferences"><span>화면 설정</span><strong>5가지</strong><Arrow /></a></nav></section>
       <TokenExplorer /><Components /><Preferences /><Start /><ApiReference />
-      <footer className="footer"><div><span>HYEONSE DESIGN SYSTEM</span><p>개인 프로젝트에서 함께 쓰는 화면의 기준.</p></div><a href="#overview">처음으로 ↑</a></footer>
+      <footer className="footer"><div><span>HYEONSE DESIGN SYSTEM</span><p>개인 프로젝트에서 함께 쓰는 화면의 기준.</p></div><div className="footer-links"><a href="./docs/verification.md">검증 기록</a><a href="https://github.com/hyeonse-swing/hyeonse-design-system" target="_blank" rel="noreferrer">GitHub<span className="hds-visuallyHidden"> (새 창)</span></a><a href="#overview">처음으로 ↑</a></div></footer>
     </main></div>
   </>;
 }
