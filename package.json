@@ -176,14 +176,14 @@
     }
   },
   "devDependencies": {
-    "@types/react": "^19.0.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "19.3.0",
     "axe-core": "4.14.0",
     "esbuild": "0.28.2",
     "jsdom": "31.0.1",
     "playwright": "1.65.1",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "subset-font": "2.9.0",
     "typescript": "~5.9.3"
   },
