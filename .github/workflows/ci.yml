@@ -24,6 +24,120 @@ jobs:
           git diff --exit-code -- dist llms.txt llms-full.txt docs/assets/fonts/noto-kr-subset.woff2 scripts/font-coverage.json
           test -z "$(git ls-files --others --exclude-standard -- dist llms.txt llms-full.txt docs/assets/fonts/noto-kr-subset.woff2 scripts/font-coverage.json)"
       - run: npm pack --dry-run
+      - name: Verify package compatibility (publint, attw, pnpm strict)
+        if: matrix.node == 24
+        run: |
+          set -euo pipefail
+          TOOLS_DIR="$RUNNER_TEMP/hds-compat-tools"
+          CONSUMER_DIR="$RUNNER_TEMP/hds-pnpm-strict"
+          rm -rf "$TOOLS_DIR" "$CONSUMER_DIR"
+          mkdir -p "$TOOLS_DIR" "$CONSUMER_DIR"
+          npm --prefix "$TOOLS_DIR" install --no-save --no-audit --no-fund publint @arethetypeswrong/cli pnpm@10
+          VERSION="$(node -p "require('./package.json').version")"
+          TARBALL="$PWD/releases/hyeonse-design-system-${VERSION}.tgz"
+          test -f "$TARBALL"
+          "$TOOLS_DIR/node_modules/.bin/publint" --strict "$TARBALL"
+          "$TOOLS_DIR/node_modules/.bin/attw" "$TARBALL" --exclude-entrypoints ./tokens.css ./components.css ./catalog.json ./catalog.schema.json
+          cat > "$CONSUMER_DIR/package.json" <<EOF
+          {
+            "name": "hds-pnpm-strict-check",
+            "private": true,
+            "type": "module",
+            "dependencies": {
+              "@hyeonse/design-system": "file:${TARBALL}",
+              "react": "19.3.0",
+              "react-dom": "19.3.0"
+            }
+          }
+          EOF
+          cat > "$CONSUMER_DIR/.npmrc" <<'EOF'
+          node-linker=isolated
+          hoist=false
+          shamefully-hoist=false
+          EOF
+          "$TOOLS_DIR/node_modules/.bin/pnpm" --dir "$CONSUMER_DIR" install --no-frozen-lockfile --ignore-scripts
+          (cd "$CONSUMER_DIR" && node --input-type=module -e "
+            import assert from 'node:assert/strict';
+            import React from 'react';
+            import { renderToString } from 'react-dom/server';
+            import * as prefs from '@hyeonse/design-system/preferences';
+            import * as reactApi from '@hyeonse/design-system/react';
+            import * as primitives from '@hyeonse/design-system/primitives';
+            import * as fields from '@hyeonse/design-system/fields';
+            import * as overlays from '@hyeonse/design-system/overlays';
+            import * as display from '@hyeonse/design-system/display';
+            import * as layout from '@hyeonse/design-system/layout';
+            assert.equal(typeof prefs.createPreferenceScript, 'function');
+            assert.equal(typeof reactApi.PreferencesProvider, 'function');
+            assert.equal(typeof primitives.Button, 'function');
+            assert.equal(typeof fields.NativeSelect, 'function');
+            assert.equal(typeof overlays.NativeDialog, 'function');
+            assert.equal(typeof display.DataTable, 'function');
+            assert.equal(typeof layout.Stack, 'function');
+            const html = renderToString(
+              React.createElement(
+                reactApi.PreferencesProvider,
+                null,
+                React.createElement(layout.Stack, null, React.createElement(primitives.Button, null, 'Save'))
+              )
+            );
+            assert.match(html, /hds-button/);
+          ")
+          (cd "$CONSUMER_DIR" && node -e "
+            const assert = require('node:assert/strict');
+            const React = require('react');
+            const { renderToString } = require('react-dom/server');
+            const prefs = require('@hyeonse/design-system/preferences');
+            const reactApi = require('@hyeonse/design-system/react');
+            const primitives = require('@hyeonse/design-system/primitives');
+            const fields = require('@hyeonse/design-system/fields');
+            const overlays = require('@hyeonse/design-system/overlays');
+            const display = require('@hyeonse/design-system/display');
+            const layout = require('@hyeonse/design-system/layout');
+            assert.equal(typeof prefs.createPreferenceScript, 'function');
+            assert.equal(typeof reactApi.PreferencesProvider, 'function');
+            assert.equal(typeof primitives.Button, 'function');
+            assert.equal(typeof fields.NativeSelect, 'function');
+            assert.equal(typeof overlays.NativeDialog, 'function');
+            assert.equal(typeof display.DataTable, 'function');
+            assert.equal(typeof layout.Stack, 'function');
+            const html = renderToString(
+              React.createElement(
+                reactApi.PreferencesProvider,
+                null,
+                React.createElement(layout.Stack, null, React.createElement(primitives.Button, null, 'Save'))
+              )
+            );
+            assert.match(html, /hds-button/);
+          ")
+          "$TOOLS_DIR/node_modules/.bin/pnpm" --dir "$CONSUMER_DIR" exec hds list --json | node -e "
+            const fs = require('node:fs');
+            const payload = JSON.parse(fs.readFileSync(0, 'utf8'));
+            if (!Array.isArray(payload.data) || payload.data.length === 0) process.exit(1);
+          "
+          mkdir -p "$CONSUMER_DIR/src"
+          printf '.card { color: var(--ink); background: var(--paper); }\n' > "$CONSUMER_DIR/src/app.css"
+          printf '{ "paths": ["src"] }\n' > "$CONSUMER_DIR/design-system.audit.json"
+          "$TOOLS_DIR/node_modules/.bin/pnpm" --dir "$CONSUMER_DIR" exec hds-audit "$CONSUMER_DIR"
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Preserve LF line endings
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm run check:examples
+      - run: npm run check:showcase
+      - run: npm run check:browser
+      - run: npm test
+        env:
+          HDS_SKIP_SITE_TESTS: "1"
   browser:
     runs-on: ubuntu-latest
     # WebKit's Ubuntu system dependencies can take more than 15 minutes on a cold runner.

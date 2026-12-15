@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "package": {
     "name": "@hyeonse/design-system",
-    "version": "0.5.1"
+    "version": "0.5.2"
   },
   "boundaries": {
     "provided": [

@@ -5,23 +5,37 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { build as esbuildBuild } from 'esbuild';
 import { JSDOM } from 'jsdom';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const execute = (command, args, cwd) => {
-  const result = spawnSync(command, args, { cwd, encoding: 'utf8', timeout: 60_000 });
+  const isNpm = command === 'npm';
+  const npmExecPath = isNpm ? process.env.npm_execpath : null;
+  const useNpmExecPath = Boolean(npmExecPath && /[\\/]npm-cli\.js$/i.test(npmExecPath));
+  const actualCommand = useNpmExecPath ? process.execPath : isNpm && process.platform === 'win32' ? 'npm.cmd' : command;
+  const actualArgs = useNpmExecPath ? [npmExecPath, ...args] : args;
+  const result = spawnSync(actualCommand, actualArgs, {
+    cwd,
+    encoding: 'utf8',
+    timeout: 60_000,
+    ...(isNpm && !useNpmExecPath && process.platform === 'win32' ? { shell: true } : {}),
+  });
   assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
   return result.stdout;
 };
 
-test('packed package exposes its own CLI/catalog/docs and usable React examples without build tools', () => {
+test('packed package exposes its own CLI/catalog/docs and usable React examples without build tools', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'hds-consumer-'));
   try {
     const [packed] = JSON.parse(execute('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', directory], root));
     const files = new Set(packed.files.map(file => file.path));
-    for (const path of ['dist/catalog.json', 'dist/primitives.js', 'dist/primitives.d.ts', 'dist/components.css', 'schemas/catalog.schema.json', 'scripts/hds.mjs', 'scripts/catalog-format.mjs', 'llms.txt', 'llms-full.txt', 'docs/ai.md', 'docs/api.md', 'skills/hyeonse-design-system/SKILL.md', 'examples/display-settings.tsx', 'examples/form-controls.tsx', 'examples/expanded-forms.tsx', 'examples/overlay-patterns.tsx', 'examples/display-patterns.tsx']) assert(files.has(path), path);
-    for (const module of ['fields', 'overlays', 'display', 'layout', 'sizing']) {
-      for (const extension of ['js', 'd.ts']) assert(files.has(`dist/${module}.${extension}`), `${module}.${extension}`);
+    for (const path of ['dist/catalog.json', 'dist/cjs/package.json', 'dist/primitives.js', 'dist/primitives.d.ts', 'dist/cjs/primitives.js', 'dist/cjs/primitives.d.ts', 'dist/components.css', 'schemas/catalog.schema.json', 'scripts/hds.mjs', 'scripts/catalog-format.mjs', 'llms.txt', 'llms-full.txt', 'docs/ai.md', 'docs/api.md', 'skills/hyeonse-design-system/SKILL.md', 'examples/display-settings.tsx', 'examples/form-controls.tsx', 'examples/expanded-forms.tsx', 'examples/overlay-patterns.tsx', 'examples/display-patterns.tsx']) assert(files.has(path), path);
+    for (const module of ['preferences', 'react', 'primitives', 'fields', 'overlays', 'display', 'layout', 'sizing']) {
+      for (const extension of ['js', 'd.ts']) {
+        assert(files.has(`dist/${module}.${extension}`), `${module}.${extension}`);
+        assert(files.has(`dist/cjs/${module}.${extension}`), `cjs/${module}.${extension}`);
+      }
     }
     assert(![...files].some(path => /\.(woff2?|ttf|otf)$/.test(path)), 'fonts remain consumer-owned assets');
     assert(!files.has('metadata/catalog.mjs'), 'runtime does not depend on authoring tools');
@@ -43,12 +57,18 @@ test('packed package exposes its own CLI/catalog/docs and usable React examples 
     const catalog = JSON.parse(catalogText);
     for (const [module, count] of [['fields', 13], ['overlays', 10], ['display', 37], ['layout', 5]]) {
       const importPath = `@hyeonse/design-system/${module}`;
-      assert.equal(installedPackage.exports[`./${module}`].default, `./dist/${module}.js`);
-      assert.equal(installedPackage.exports[`./${module}`].types, `./dist/${module}.d.ts`);
+      assert.equal(installedPackage.exports[`./${module}`].import.default, `./dist/${module}.js`);
+      assert.equal(installedPackage.exports[`./${module}`].import.types, `./dist/${module}.d.ts`);
+      assert.equal(installedPackage.exports[`./${module}`].require.default, `./dist/cjs/${module}.js`);
+      assert.equal(installedPackage.exports[`./${module}`].require.types, `./dist/cjs/${module}.d.ts`);
+      const cjsSource = readFileSync(join(installedRoot, `dist/cjs/${module}.js`), 'utf8');
+      assert(cjsSource.startsWith("'use client';\n"), `${module} CJS module keeps 'use client' directive first`);
       const names = catalog.entries.filter(entry => entry.importPath === importPath).map(entry => entry.id).sort();
       assert.equal(names.length, count, `${module} catalog entries`);
       const runtime = JSON.parse(execute(process.execPath, ['--input-type=module', '-e', `const module = await import('${importPath}'); console.log(JSON.stringify(Object.keys(module).sort()));`], directory));
       assert.deepEqual(runtime, names, `${module} runtime exports match the installed catalog`);
+      const cjsRuntime = JSON.parse(execute(process.execPath, ['-e', `const mod = require('${importPath}'); console.log(JSON.stringify(Object.keys(mod).sort()));`], directory));
+      assert.deepEqual(cjsRuntime, names, `${module} CJS runtime exports match the installed catalog`);
     }
     assert.match(execute(process.execPath, ['--input-type=module', '-e', "console.log(import.meta.resolve('@base-ui/react/menu'));"], directory), /node_modules\/@base-ui\/react\//);
     const manifest = JSON.parse(execute('npm', ['exec', '--offline', '--no', '--', 'hds', 'manifest', '--json'], directory));
@@ -66,7 +86,7 @@ test('packed package exposes its own CLI/catalog/docs and usable React examples 
     // The example is compiled as a separate consumer, with only its React peer/types.
     mkdirSync(join(directory, 'node_modules/@types'), { recursive: true });
     for (const name of ['react', 'react-dom', 'csstype', '@types/react']) {
-      if (!existsSync(join(directory, 'node_modules', name))) symlinkSync(join(root, 'node_modules', name), join(directory, 'node_modules', name), 'dir');
+      if (!existsSync(join(directory, 'node_modules', name))) symlinkSync(join(root, 'node_modules', name), join(directory, 'node_modules', name), process.platform === 'win32' ? 'junction' : 'dir');
     }
     assert.deepEqual(catalog.examples.map(example => example.id).sort(), ['display-settings', 'token-card', 'form-controls', 'expanded-forms', 'overlay-patterns', 'display-patterns', 'data-table', 'layout-sizing'].sort());
     for (const id of catalog.examples.map(example => example.id)) {
@@ -79,7 +99,15 @@ test('packed package exposes its own CLI/catalog/docs and usable React examples 
     }
     writeFileSync(join(directory, 'tsconfig.json'), JSON.stringify({ compilerOptions: { target: 'ES2020', module: 'NodeNext', moduleResolution: 'NodeNext', jsx: 'react-jsx', strict: true, skipLibCheck: true, noEmit: true }, include: ['examples/*.ts', 'examples/*.tsx'] }));
     execute(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), '-p', join(directory, 'tsconfig.json')], directory);
-    execute(join(root, 'node_modules/esbuild/bin/esbuild'), [...['display-settings', 'form-controls', 'expanded-forms', 'overlay-patterns', 'display-patterns', 'data-table', 'layout-sizing'].map(id => `examples/${id}.tsx`), 'examples/preferences.ts', '--bundle', '--platform=browser', '--format=esm', '--outdir=build'], directory);
+    await esbuildBuild({
+      absWorkingDir: directory,
+      entryPoints: [...['display-settings', 'form-controls', 'expanded-forms', 'overlay-patterns', 'display-patterns', 'data-table', 'layout-sizing'].map(id => `examples/${id}.tsx`), 'examples/preferences.ts'],
+      bundle: true,
+      platform: 'browser',
+      format: 'esm',
+      outdir: 'build',
+      logLevel: 'silent',
+    });
     for (const id of ['display-settings', 'form-controls', 'expanded-forms', 'overlay-patterns', 'display-patterns', 'data-table', 'layout-sizing', 'preferences']) {
       assert(existsSync(join(directory, 'build', `${id}.js`)), `${id} browser bundle`);
     }

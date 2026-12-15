@@ -37,12 +37,19 @@ const server = createServer(async (request, response) => {
   } catch { response.writeHead(404).end('Not found'); }
 });
 
+async function hashDirectory(hash, directory) {
+  const entries = (await readdir(join(root, directory), { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    const relativePath = `${directory}/${entry.name}`;
+    if (entry.isDirectory()) await hashDirectory(hash, relativePath);
+    else hash.update(relativePath).update(await readFile(join(root, relativePath)));
+  }
+}
+
 async function fingerprint() {
   const hash = createHash('sha256');
   for (const directory of ['dist', '.site/assets']) {
-    for (const file of (await readdir(join(root, directory))).sort()) {
-      hash.update(directory + '/' + file).update(await readFile(join(root, directory, file)));
-    }
+    await hashDirectory(hash, directory);
   }
   for (const file of ['.site/index.html', '.site/showcase.css', 'tests/browser/consumer.tsx', 'tests/browser/native-alternatives.tsx', 'tests/browser/native-dialog-form.tsx', 'tests/browser/focus-guard-isolation.tsx', 'tests/browser/exercise-native-dialog-form.mjs', 'scripts/check-browser.mjs', 'scripts/browser-suites.mjs']) hash.update(file).update(await readFile(join(root, file)));
   return hash.digest('hex');
