@@ -4,12 +4,23 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSyn
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+function runNpm(args, options) {
+  const npmExecPath = process.env.npm_execpath;
+  if (npmExecPath && /[\\/]npm-cli\.js$/i.test(npmExecPath)) {
+    return execFileSync(process.execPath, [npmExecPath, ...args], options);
+  }
+  if (process.platform === 'win32') {
+    return execFileSync('npm.cmd', args, { ...options, shell: true });
+  }
+  return execFileSync('npm', args, options);
+}
+
 // Keep this directory in source control: installation URLs are immutable even
 // when the generated site is rebuilt or an older package is no longer current.
 export function prepareRelease(root, store = resolve(root, 'releases')) {
   const temporary = mkdtempSync(join(tmpdir(), 'hds-site-release-'));
   try {
-    const [packed] = JSON.parse(execFileSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', temporary], { cwd: root, encoding: 'utf8' }));
+    const [packed] = JSON.parse(runNpm(['pack', '--ignore-scripts', '--json', '--pack-destination', temporary], { cwd: root, encoding: 'utf8' }));
     if (!/^hyeonse-design-system-[\w.+-]+\.tgz$/.test(packed.filename)) throw new Error('Unexpected package archive filename');
     const bytes = readFileSync(join(temporary, packed.filename));
     const manifest = {

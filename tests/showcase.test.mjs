@@ -9,9 +9,10 @@ import { showcaseCharacters } from '../scripts/ensure-fonts.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = join(root, '.site');
-const html = readFileSync(join(output, 'index.html'), 'utf8');
+const skipSiteTests = process.env.HDS_SKIP_SITE_TESTS === '1' && !existsSync(join(output, 'index.html'));
+const html = skipSiteTests ? '' : readFileSync(join(output, 'index.html'), 'utf8');
 
-test('showcase ships readable HTML, linked references and real form semantics before hydration', () => {
+test('showcase ships readable HTML, linked references and real form semantics before hydration', { skip: skipSiteTests }, () => {
   const dom = new JSDOM(html, { url: 'https://showcase.invalid/' });
   try {
     const { document } = dom.window;
@@ -43,7 +44,7 @@ test('showcase ships readable HTML, linked references and real form semantics be
   } finally { dom.window.close(); }
 });
 
-test('showcase applies stored and device preferences before its stylesheets', () => {
+test('showcase applies stored and device preferences before its stylesheets', { skip: skipSiteTests }, () => {
   const dom = new JSDOM(html, { url: 'https://showcase.invalid/', runScripts: 'outside-only' });
   try {
     const { window } = dom;
@@ -59,7 +60,7 @@ test('showcase applies stored and device preferences before its stylesheets', ()
   } finally { dom.window.close(); }
 });
 
-test('showcase font coverage matches the checked asset and current UI copy', async () => {
+test('showcase font coverage matches the checked asset and current UI copy', { skip: skipSiteTests }, async () => {
   const coverage = JSON.parse(readFileSync(join(root, 'scripts/font-coverage.json'), 'utf8'));
   const font = readFileSync(join(output, 'docs/assets/fonts/noto-kr-subset.woff2'));
   assert.equal(createHash('sha256').update(font).digest('hex'), coverage.sha256);

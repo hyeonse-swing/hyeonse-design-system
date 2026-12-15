@@ -23,10 +23,12 @@ test('site archive is the versioned public package with verifiable bytes and no 
   assert.equal(manifest.size, bytes.byteLength);
   assert.equal(manifest.sha256, createHash('sha256').update(bytes).digest('hex'));
   assert.equal(manifest.integrity, `sha512-${createHash('sha512').update(bytes).digest('base64')}`);
-  const entries = execFileSync('tar', ['-tzf', path], { encoding: 'utf8' }).trim().split('\n');
+  const entries = execFileSync('tar', ['-tzf', path], { encoding: 'utf8' }).trim().split(/\r?\n/);
   assert(entries.every(entry => entry.startsWith('package/') && !entry.split('/').includes('..')));
   assert(entries.every(entry => !/(?:^|\/)(?:\.env(?:\..*)?|\.git|\.vercel|\.site|node_modules|output|private|releases)(?:\/|$)/.test(entry)), 'No secrets, workspace, dependencies, or recursive archive');
   assert(entries.includes('package/dist/layout.js'));
+  assert(entries.includes('package/dist/cjs/layout.js'));
+  assert(entries.includes('package/dist/cjs/package.json'));
   assert(entries.includes('package/dist/sizing.js'));
   assert(entries.includes('package/dist/catalog.json'));
   assert(entries.includes('package/licenses/base-ui-MIT.txt'));

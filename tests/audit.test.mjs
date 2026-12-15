@@ -89,22 +89,35 @@ test('rejects paths, config files, and CSS symlinks that escape the consumer roo
       fails(run(), /must stay inside consumer root/);
       fails(run(relative(root, join(outside, 'audit.json'))), /config file must stay inside consumer root/);
 
-      await symlink(outside, join(root, 'linked-dir'));
+      const dirLinkType = process.platform === 'win32' ? 'junction' : 'dir';
+      const tryFileSymlink = async (target, linkPath) => {
+        try {
+          await symlink(target, linkPath, 'file');
+          return true;
+        } catch (error) {
+          if (process.platform === 'win32' && error?.code === 'EPERM') return false;
+          throw error;
+        }
+      };
+
+      await symlink(outside, join(root, 'linked-dir'), dirLinkType);
       await writeConfig({ paths: ['linked-dir'] });
       fails(run(), /resolves outside consumer root/);
 
-      await symlink(join(outside, 'audit.json'), join(root, 'linked-config.json'));
-      fails(run('linked-config.json'), /config file resolves outside consumer root/);
+      if (await tryFileSymlink(join(outside, 'audit.json'), join(root, 'linked-config.json'))) {
+        fails(run('linked-config.json'), /config file resolves outside consumer root/);
+      }
 
       await writeConfig({ paths: ['src'] });
-      await symlink(join(outside, 'bad.css'), join(root, 'src', 'linked.css'));
-      fails(run(), /symlink in audited path is not allowed/);
-      await rm(join(root, 'src', 'linked.css'));
+      if (await tryFileSymlink(join(outside, 'bad.css'), join(root, 'src', 'linked.css'))) {
+        fails(run(), /symlink in audited path is not allowed/);
+        await rm(join(root, 'src', 'linked.css'));
+      }
 
-      await symlink(outside, join(root, 'src', 'external-dir'));
+      await symlink(outside, join(root, 'src', 'external-dir'), dirLinkType);
       fails(run(), /symlink in audited path is not allowed/);
       await rm(join(root, 'src', 'external-dir'));
-      await symlink(join(root, 'src'), join(root, 'src', 'cycle'));
+      await symlink(join(root, 'src'), join(root, 'src', 'cycle'), dirLinkType);
       fails(run(), /symlink in audited path is not allowed/);
     } finally {
       await rm(outside, { recursive: true, force: true });

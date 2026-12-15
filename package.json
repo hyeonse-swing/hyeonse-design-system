@@ -1,10 +1,28 @@
 {
   "name": "@hyeonse/design-system",
-  "version": "0.5.1",
+  "version": "0.5.2",
+  "description": "Semantic CSS tokens, React preferences, primitives, fields, overlays, display, and layout components for personal projects.",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "css",
+    "react",
+    "components",
+    "accessibility",
+    "ui"
+  ],
+  "author": "Hyeonse Im",
   "license": "MIT",
+  "homepage": "https://design-system.hyeonse.dev",
+  "bugs": {
+    "url": "https://github.com/hyeonse-swing/hyeonse-design-system/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/hyeonse-swing/hyeonse-design-system.git"
+    "url": "git+https://github.com/hyeonse-swing/hyeonse-design-system.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   },
   "type": "module",
   "sideEffects": [
@@ -35,32 +53,99 @@
     "./catalog.json": "./dist/catalog.json",
     "./catalog.schema.json": "./schemas/catalog.schema.json",
     "./preferences": {
-      "types": "./dist/preferences.d.ts",
-      "default": "./dist/preferences.js"
+      "import": {
+        "types": "./dist/preferences.d.ts",
+        "default": "./dist/preferences.js"
+      },
+      "require": {
+        "types": "./dist/cjs/preferences.d.ts",
+        "default": "./dist/cjs/preferences.js"
+      }
     },
     "./react": {
-      "types": "./dist/react.d.ts",
-      "default": "./dist/react.js"
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/cjs/react.d.ts",
+        "default": "./dist/cjs/react.js"
+      }
     },
     "./primitives": {
-      "types": "./dist/primitives.d.ts",
-      "default": "./dist/primitives.js"
+      "import": {
+        "types": "./dist/primitives.d.ts",
+        "default": "./dist/primitives.js"
+      },
+      "require": {
+        "types": "./dist/cjs/primitives.d.ts",
+        "default": "./dist/cjs/primitives.js"
+      }
     },
     "./fields": {
-      "types": "./dist/fields.d.ts",
-      "default": "./dist/fields.js"
+      "import": {
+        "types": "./dist/fields.d.ts",
+        "default": "./dist/fields.js"
+      },
+      "require": {
+        "types": "./dist/cjs/fields.d.ts",
+        "default": "./dist/cjs/fields.js"
+      }
     },
     "./overlays": {
-      "types": "./dist/overlays.d.ts",
-      "default": "./dist/overlays.js"
+      "import": {
+        "types": "./dist/overlays.d.ts",
+        "default": "./dist/overlays.js"
+      },
+      "require": {
+        "types": "./dist/cjs/overlays.d.ts",
+        "default": "./dist/cjs/overlays.js"
+      }
     },
     "./display": {
-      "types": "./dist/display.d.ts",
-      "default": "./dist/display.js"
+      "import": {
+        "types": "./dist/display.d.ts",
+        "default": "./dist/display.js"
+      },
+      "require": {
+        "types": "./dist/cjs/display.d.ts",
+        "default": "./dist/cjs/display.js"
+      }
     },
     "./layout": {
-      "types": "./dist/layout.d.ts",
-      "default": "./dist/layout.js"
+      "import": {
+        "types": "./dist/layout.d.ts",
+        "default": "./dist/layout.js"
+      },
+      "require": {
+        "types": "./dist/cjs/layout.d.ts",
+        "default": "./dist/cjs/layout.js"
+      }
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "preferences": [
+        "./dist/preferences.d.ts"
+      ],
+      "react": [
+        "./dist/react.d.ts"
+      ],
+      "primitives": [
+        "./dist/primitives.d.ts"
+      ],
+      "fields": [
+        "./dist/fields.d.ts"
+      ],
+      "overlays": [
+        "./dist/overlays.d.ts"
+      ],
+      "display": [
+        "./dist/display.d.ts"
+      ],
+      "layout": [
+        "./dist/layout.d.ts"
+      ]
     }
   },
   "scripts": {

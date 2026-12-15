@@ -222,13 +222,21 @@ function resolveSource(root, jsPath) {
 
 const languageByExtension = { '.ts': 'typescript', '.tsx': 'tsx', '.css': 'css', '.html': 'html' };
 
+function resolvePublicModuleTarget(target) {
+  if (!target || typeof target !== 'object') return null;
+  const candidate = target.import && typeof target.import === 'object' ? target.import : target;
+  if (typeof candidate.types === 'string' && typeof candidate.default === 'string') return candidate;
+  return null;
+}
+
 /** Build a JSON-safe catalog from the package's shipped declarations, JS, CSS and examples. */
 export function buildCatalog(root, metadata = catalogMetadata) {
   root = resolve(root);
   const packageInfo = JSON.parse(read(root, 'package.json'));
   if (typeof packageInfo.name !== 'string' || typeof packageInfo.version !== 'string') fail('package name/version missing');
-  const publicModules = Object.entries(packageInfo.exports).filter(([, target]) =>
-    target && typeof target === 'object' && typeof target.types === 'string' && typeof target.default === 'string');
+  const publicModules = Object.entries(packageInfo.exports)
+    .map(([subpath, target]) => [subpath, resolvePublicModuleTarget(target)])
+    .filter(([, target]) => target !== null);
   if (!publicModules.length) fail('no public JavaScript modules');
   const declarationPaths = publicModules.map(([, target]) => target.types.startsWith('./') ? target.types.slice(2) : target.types);
   for (const path of declarationPaths) read(root, path);
