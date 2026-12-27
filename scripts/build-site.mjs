@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { relative, resolve } from 'node:path';
@@ -48,10 +49,15 @@ const template = readFileSync(resolve(root, 'index.html'), 'utf8');
 for (const marker of ['preferences', 'content', 'client']) {
   if (!template.includes(`<!-- hds:${marker} -->`)) throw new Error(`Missing showcase template marker: ${marker}`);
 }
+// Load synchronously before rendering the theme, without allowing inline scripts.
+const preferences = createPreferenceScript();
+const preferencesPath = 'assets/preferences-' + createHash('sha256').update(preferences).digest('hex').slice(0, 20) + '.js';
+writeFileSync(resolve(output, preferencesPath), preferences);
 const html = template
-  .replace('<!-- hds:preferences -->', `<script>${createPreferenceScript()}</script>`)
+  .replace('<!-- hds:preferences -->', `<script src="./${preferencesPath}"></script>`)
   .replace('<!-- hds:content -->', content)
   .replace('<!-- hds:client -->', `<script type="module" src="./${clientPath}"></script>`);
+if (/<script\b(?![^>]*\bsrc=)/i.test(html)) throw new Error('Inline showcase script blocked by CSP');
 writeFileSync(resolve(output, 'index.html'), html);
 console.log(`Static showcase rendered; browser bundle ${clientPath}; ${publicPaths.length} reference paths.`);
 

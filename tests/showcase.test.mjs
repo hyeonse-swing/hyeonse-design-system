@@ -48,12 +48,17 @@ test('showcase applies stored and device preferences before its stylesheets', { 
   const dom = new JSDOM(html, { url: 'https://showcase.invalid/', runScripts: 'outside-only' });
   try {
     const { window } = dom;
-    const script = window.document.querySelector('script:not([src])');
+    assert.equal(window.document.querySelector('script:not([src])'), null);
+    const script = window.document.querySelector('script[src^="./assets/preferences-"]');
     assert(script);
     assert(html.indexOf(script.outerHTML) < html.indexOf('href="./dist/tokens.css"'));
     window.matchMedia = query => ({ matches: query.includes('reduced-motion') || query.includes('color-scheme') });
     window.localStorage.setItem('hyeonse-site-preferences', JSON.stringify({ theme: 'system', accent: 'forest', corners: 'soft', density: 'compact', motion: 'full' }));
-    window.eval(script.textContent);
+    assert.equal(script.async || script.defer, false);
+    const filename = script.getAttribute('src');
+    const preferences = readFileSync(join(output, filename), 'utf8');
+    assert.equal(filename, './assets/preferences-' + createHash('sha256').update(preferences).digest('hex').slice(0, 20) + '.js');
+    window.eval(preferences);
     assert.deepEqual({ ...window.document.documentElement.dataset }, {
       theme: 'dark', themePreference: 'system', accent: 'forest', density: 'compact', corners: 'soft', motion: 'reduced',
     });
